@@ -1,6 +1,7 @@
 name: Build
 
 on:
+  workflow_dispatch:
   merge_group:
   push:
     paths-ignore:
@@ -1850,12 +1851,6 @@ jobs:
         shell: pwsh
         run: |
           cmake --build --preset $env:CMAKE_PRESET
-      - name: "Tests"
-        # The same suite as the windows job, on the binaries that ship: CI tests what it packages.
-        timeout-minutes: 60
-        uses: ./.github/actions/windows-tests
-        with:
-          preset: msvc-release
       - name: "Install Wix Toolset"
         run: |
           # Use this to list all available versions
@@ -2020,6 +2015,12 @@ jobs:
           path: ${{ env.CONTOUR_ZIP }}
           if-no-files-found: error
           retention-days: 7
+      - name: "Tests"
+        # The same suite as the windows job, on the binaries that ship: CI tests what it packages.
+        timeout-minutes: 60
+        uses: ./.github/actions/windows-tests
+        with:
+          preset: msvc-release
       - name: "Check that the MSI upgrades in place"
         timeout-minutes: 30
         # Installs the package over an earlier build of the same release, and over the latest release, as an
